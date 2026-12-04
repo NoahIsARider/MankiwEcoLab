@@ -53,6 +53,16 @@ This project takes the classic models in Mankiw's *Principles of Economics* text
 
 ---
 
+## Compare tax rates
+
+```bash
+mankiw-econ --tax-sweep 0 0.10 0.25 --seed 42 --csv tax-comparison.csv
+```
+
+The sweep runs one baseline market and applies the existing teaching model to
+each rate at the same reference price. The CSV includes demand, supply, traded
+quantity, and tax revenue. Choose a new CSV path for each export.
+
 ## 📂 Project Structure
 
 ```

@@ -11,8 +11,11 @@ Economics Principles Simulation - Main Program
 """
 
 import argparse
+import csv
 import logging
+import math
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 
@@ -22,6 +25,7 @@ from market import Market
 from utils.economics import (
     analyze_welfare_distribution,
     calculate_price_elasticity_of_demand,
+    calculate_tax_equilibrium,
     create_agents,
 )
 from utils.visualization import EconomicsVisualizer
@@ -691,6 +695,20 @@ def run_ten_principles_demo():
     return demos
 
 
+def write_tax_sweep(rates, output):
+    """Export the existing tax model evaluated at a shared market baseline."""
+    market, consumers, producers = initialize_simulation()
+    run_simulation(market, consumers, producers)
+    columns = (
+        'tax_rate', 'original_price', 'original_quantity', 'taxed_demand',
+        'taxed_supply', 'new_quantity', 'tax_revenue',
+    )
+    with output.open('x', encoding='utf-8', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, extrasaction='ignore')
+        writer.writeheader()
+        writer.writerows(calculate_tax_equilibrium(market, rate) for rate in rates)
+
+
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
@@ -711,7 +729,18 @@ def main():
                         help=f'生产者数量 (默认 {config.NUM_PRODUCERS})')
     parser.add_argument('--seed', type=int, default=None,
                         help=f'随机种子 (默认 {config.RANDOM_SEED})')
+    parser.add_argument('--tax-sweep', nargs='+', type=float, metavar='RATE',
+                        help='导出税率对比，税率以小数表示（如 0.1），需要 --csv')
+    parser.add_argument('--csv', type=Path, help='税率对比输出路径（必须是新文件）')
     args = parser.parse_args()
+
+    if args.tax_sweep is not None:
+        if args.csv is None or args.macro or args.demo or args.experiments:
+            parser.error('--tax-sweep 需要 --csv，且不能与其他演示选项一起使用')
+        if any(not math.isfinite(rate) or not 0 <= rate <= 1 for rate in args.tax_sweep):
+            parser.error('税率必须是 0 至 1 之间的有限数值')
+    elif args.csv is not None:
+        parser.error('--csv 需要 --tax-sweep')
 
     # 应用命令行覆盖参数
     if args.rounds is not None:
@@ -726,7 +755,12 @@ def main():
     # 打印横幅
     print_banner()
 
-    if args.macro:
+    if args.tax_sweep is not None:
+        try:
+            write_tax_sweep(args.tax_sweep, args.csv)
+        except OSError as exc:
+            parser.exit(1, f'无法写入 CSV：{exc}\n')
+    elif args.macro:
         run_macro_demo()
     elif args.demo:
         run_ten_principles_demo()
