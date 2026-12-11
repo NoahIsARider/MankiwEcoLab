@@ -1,0 +1,4 @@
+{
+  "loanable_funds": {"baseline": 0, "levels": [0, 100, 300, 600, 1800]},
+  "phillips": {"baseline": 5, "levels": [3, 4, 5, 6, 7]}
+}

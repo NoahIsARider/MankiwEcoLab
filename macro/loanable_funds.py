@@ -72,7 +72,11 @@ class LoanableFundsModel:
         denominator = self.savings_sensitivity + self.investment_sensitivity
         if denominator <= 0:
             raise ValueError("敏感度之和必须为正数")
-        return max(0.0, numerator / denominator)
+        rate = max(0.0, numerator / denominator)
+        if rate > self.investment_autonomous / self.investment_sensitivity:
+            # Beyond the demand intercept, private investment is zero.
+            return (self.government_borrowing - self.savings_autonomous) / self.savings_sensitivity
+        return rate
 
     def equilibrium(self) -> dict:
         """均衡结果: 利率、储蓄、投资"""

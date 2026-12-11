@@ -262,3 +262,10 @@ Please make sure `pytest tests/` passes before submitting. See [CONTRIBUTING.md]
 <p align="center">
   <sub>Built with love for economics learners around the world</sub>
 </p>
+
+### Compare policy scenarios
+
+Run `mankiw-econ --policy-sweep examples/policy-sweep.json --output-dir output/policy-sweep`.
+The configuration defines baseline and scenario levels for government borrowing
+and unemployment. The CLI writes a shared CSV and one chart per model.
+These textbook equations are deterministic and need no random seed.

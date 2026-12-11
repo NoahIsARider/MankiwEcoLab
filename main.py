@@ -13,6 +13,7 @@ Economics Principles Simulation - Main Program
 import argparse
 import logging
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 
@@ -711,7 +712,17 @@ def main():
                         help=f'生产者数量 (默认 {config.NUM_PRODUCERS})')
     parser.add_argument('--seed', type=int, default=None,
                         help=f'随机种子 (默认 {config.RANDOM_SEED})')
+    parser.add_argument('--policy-sweep', type=Path, help='run the configured policy comparison')
+    parser.add_argument('--output-dir', type=Path, default=Path('output/policy-sweep'))
     args = parser.parse_args()
+    if args.policy_sweep:
+        from macro.policy_sweep import sweep
+        try:
+            sweep(args.policy_sweep, args.output_dir)
+        except (ValueError, OSError) as error:
+            parser.exit(1, f"policy sweep failed: {error}\n")
+        print(f"Policy sweep written to {args.output_dir}")
+        return
 
     # 应用命令行覆盖参数
     if args.rounds is not None:
